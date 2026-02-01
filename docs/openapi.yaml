@@ -558,6 +558,64 @@ paths:
         Open the specified document in the Obsidian user interface.
       tags:
         - "Open"
+  /plugin/invoke/:
+    post:
+      description: |
+        Invokes a function on a specified plugin and returns the result.
+
+        This endpoint allows you to dynamically call methods on installed Obsidian plugins.
+        The plugin must be installed and enabled, and the function must exist on the plugin object.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                pluginName:
+                  description: "The ID of the plugin to invoke"
+                  example: "task-notes"
+                  type: "string"
+                functionName:
+                  description: "The name of the function to invoke on the plugin"
+                  example: "getTasks"
+                  type: "string"
+              required:
+                - "pluginName"
+                - "functionName"
+              type: "object"
+        description: "Plugin name and function name to invoke"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  result:
+                    description: "The result returned by the invoked function"
+                type: "object"
+          description: "Success"
+        "400":
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+          description: "Bad Request - missing or invalid pluginName or functionName"
+        "404":
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+          description: "Plugin or function not found"
+        "500":
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+          description: "Error invoking plugin function"
+      summary: |
+        Invoke a function on an installed plugin
+      tags:
+        - "Plugins"
   /openapi.yaml:
     get:
       responses:
